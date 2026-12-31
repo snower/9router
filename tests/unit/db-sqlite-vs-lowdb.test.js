@@ -385,6 +385,18 @@ describe("DB SQLite layer — public API parity", () => {
 });
 
 describe("providerSystemPromptNeutralization setting + PATCH validation", () => {
+  let previousRequireLogin;
+
+  beforeAll(async () => {
+    ({ requireLogin: previousRequireLogin } = await sqliteDb.getSettings());
+    // Exercise PATCH validation using an isolated dashboard with login disabled.
+    await sqliteDb.updateSettings({ requireLogin: false });
+  });
+
+  afterAll(async () => {
+    await sqliteDb.updateSettings({ requireLogin: previousRequireLogin });
+  });
+
   const patch = async (body) => {
     const { PATCH } = await import("@/app/api/settings/route.js");
     const request = new Request("http://localhost/api/settings", {
